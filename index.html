@@ -389,9 +389,13 @@ function openSet(){
 $('openSet').onclick=openSet;
 $('citySearch').onclick=async()=>{
   const q=$('cityQ').value.trim();if(!q)return;$('cityRes').innerHTML='<p class="mute">찾는 중</p>';
-  try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=ko&name='+encodeURIComponent(q));
-    const res=r.results||[];
-    $('cityRes').innerHTML=res.length?res.map((x,i)=>`<button type="button" data-c="${i}">${esc(x.name)} <span class="mute">${esc([x.admin1,x.country].filter(Boolean).join(', '))}</span></button>`).join(''):'<p class="mute">결과가 없어요. 시·구 이름으로 검색해 보세요.</p>';
+  const geo=n=>getJSON('https://geocoding-api.open-meteo.com/v1/search?count=30&language=ko&countryCode=KR&name='+encodeURIComponent(n)).then(r=>r.results||[]);
+  try{const words=q.split(/\s+/);
+    let res=await geo(words[words.length-1]);
+    if(!res.length&&words.length>1)res=await geo(words[0]);
+    const ctx=words.slice(0,-1),m=x=>ctx.filter(w=>[x.admin1,x.admin2,x.name].join(' ').includes(w)).length;
+    res=res.sort((a,b)=>m(b)-m(a)||(b.population||0)-(a.population||0)).slice(0,6);
+    $('cityRes').innerHTML=res.length?res.map((x,i)=>`<button type="button" data-c="${i}">${esc(x.name)} <span class="mute">${esc([x.admin1,x.admin2].filter(Boolean).join(' '))}</span></button>`).join(''):'<p class="mute">결과가 없어요. 시·구 이름으로 검색해 보세요.</p>';
     $('cityRes').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const x=res[+b.dataset.c];pendingCity={name:x.name,lat:x.latitude,lon:x.longitude};$('cityNow').textContent='선택: '+x.name+' (저장을 누르세요)'};
   }catch(e){$('cityRes').innerHTML='<p class="mute">검색 실패</p>'}
 };
