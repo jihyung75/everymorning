@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff6a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="에브리모닝">
+<title>에브리모닝</title>
+<meta name="claude:search" content="아침에 한 화면으로 날씨, 미세먼지, 우산 여부, 환율, 코인, 주식, 뉴스, 공휴일을 확인하고 외출 전 체크리스트를 체크하는 모바일 웹앱. 모닝 브리핑, 출근 준비 대시보드, 데일리 체크리스트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f2,#14121f);--card:light-dark(#ffffff,#1f1c30);--ink:light-dark(#1b1a3a,#f3f0ff);--mute:light-dark(#6b6886,#a7a3c2);--line:light-dark(#f0e3da,#2e2a45);--sun:#ff6a3d;--sun2:#ffb03d;--ok:#1f9d6b;--warn:#e88a00;--bad:#e5384f;--acc:#4a3aff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+.hero{background:linear-gradient(170deg,var(--sun) 0%,#ff8a4a 55%,var(--sun2) 100%);color:#fff;padding:max(18px,env(safe-area-inset-top)) 18px 26px;border-radius:0 0 28px 28px}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top small{opacity:.9;font-size:14px}
+.ib{background:rgba(255,255,255,.2);border:0;border-radius:12px;min-width:44px;height:44px;color:#fff;padding:0 12px;font-weight:700;font-size:14px}
+h1{font-size:30px;line-height:1.15;margin:14px 0 4px;font-weight:900}
+.now{display:flex;align-items:center;gap:14px;margin-top:10px}
+.now svg{width:72px;height:72px;flex:none}
+.temp{font-size:56px;font-weight:900;line-height:1}
+.now .sub{font-size:15px;opacity:.95}
+.verd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.v{background:rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35}
+.v b{display:block;font-size:16px}
+.v.hot{background:#fff;color:#1b1a3a}
+.rain{display:flex;align-items:flex-end;gap:3px;height:54px;margin-top:14px}
+.rain i{flex:1;background:rgba(255,255,255,.85);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.rainx{display:flex;justify-content:space-between;font-size:12px;opacity:.9;margin-top:3px}
+main{padding:0 14px 40px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 1px 0 var(--line)}
+.card h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 small{font-size:13px;color:var(--mute);font-weight:500}
+.ready{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.ring{width:64px;height:64px;flex:none}
+.ready b{font-size:20px}
+.ready p{margin:0;color:var(--mute);font-size:14px}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+.chk li:first-child{border-top:0}
+.chk button.t{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:11px 0;min-height:48px}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;transition:.15s}
+.on .box{background:var(--sun);border-color:var(--sun)}
+.on .box::after{content:"";width:10px;height:6px;border:3px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.on .lbl{color:var(--mute);text-decoration:line-through}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tile span{font-size:13px;color:var(--mute);display:block}
+.tile b{font-size:19px}
+.up{color:var(--bad)}.dn{color:#2a6bff}
+.tile em{font-style:normal;font-size:13px;margin-left:4px}
+.news{list-style:none;margin:0;padding:0}
+.news li{border-top:1px solid var(--line);padding:10px 0}
+.news li:first-child{border-top:0}
+.news a{text-decoration:none;font-weight:500}
+.mute{color:var(--mute);font-size:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;font-size:15px}
+.btn.g{background:var(--line);color:var(--ink)}
+.quote{font-size:18px;font-weight:700;line-height:1.5}
+.memo{display:flex;gap:8px;margin-top:8px}
+.memo input{flex:1;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:transparent;min-height:44px}
+.x{background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;font-size:20px}
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,8,30,.55)}
+.dlg{padding:18px}
+.dlg h3{margin:18px 0 6px;font-size:16px}
+.dlg h3:first-child{margin-top:0}
+.dlg label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.dlg input,.dlg textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:transparent;margin-top:4px}
+.dlg textarea{min-height:120px}
+.res button{display:block;width:100%;text-align:left;background:var(--line);border:0;border-radius:10px;padding:10px;margin-top:6px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk input{padding:8px 4px;text-align:center;font-size:14px}
+.foot{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--card);padding:12px 18px;border-top:1px solid var(--line)}
+.streak{font-weight:900;color:var(--sun)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
+.toast.s{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="top"><small id="date">오늘</small><div><button class="ib" id="refresh" aria-label="새로고침">새로고침</button> <button class="ib" id="openSet" aria-label="설정">설정</button></div></div>
+  <h1 id="hello">좋은 아침이에요</h1>
+  <div class="now"><span id="wicon"></span><div><div class="temp" id="temp">--°</div><div class="sub" id="wsub">날씨 불러오는 중</div></div></div>
+  <div class="verd" id="verd"></div>
+  <div class="rain" id="rain" aria-label="시간별 강수확률"></div>
+  <div class="rainx"><span>지금</span><span>시간별 강수확률</span><span id="rainEnd">+18시간</span></div>
+</div></header>
+
+<main><div class="wrap">
+  <section class="card">
+    <h2>나가기 전 체크 <small id="streak"></small></h2>
+    <div class="ready"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="ringv" cx="18" cy="18" r="15.5" fill="none" stroke="var(--sun)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 100" pathLength="100" transform="rotate(-90 18 18)"/></svg><div><b id="readyT">0%</b><p id="readyS">하나씩 체크해 보세요</p></div></div>
+    <ul class="chk" id="chkOut"></ul>
+  </section>
+
+  <section class="card">
+    <h2>오늘의 습관</h2>
+    <ul class="chk" id="chkHab"></ul>
+  </section>
+
+  <section class="card">
+    <h2>오늘 <small id="dday"></small></h2>
+    <div id="todayInfo" class="mute"></div>
+    <ul class="chk" id="memoList"></ul>
+    <form class="memo" id="memoForm"><input id="memoIn" placeholder="오늘 일정 추가 (예: 10시 회의)" aria-label="오늘 일정"><button class="btn" type="submit">추가</button></form>
+  </section>
+
+  <section class="card">
+    <h2>출근길</h2>
+    <p class="mute" id="commute">설정에서 집과 회사를 입력하면 길찾기 바로가기가 생겨요.</p>
+    <div class="links" id="routeLinks"></div>
+  </section>
+
+  <section class="card">
+    <h2>환율 · 코인 <small id="mktTime"></small></h2>
+    <div class="grid" id="fx"></div>
+  </section>
+
+  <section class="card">
+    <h2>주식</h2>
+    <div class="grid" id="stocks"></div>
+    <div class="links" style="margin-top:10px"><a class="btn g" href="https://m.stock.naver.com/" target="_blank" rel="noopener">네이버 증권</a><a class="btn g" href="https://m.stock.naver.com/worldstock/" target="_blank" rel="noopener">해외 증시</a></div>
+  </section>
+
+  <section class="card">
+    <h2>뉴스 헤드라인 <small>연합뉴스</small></h2>
+    <ul class="news" id="news"><li class="mute">불러오는 중</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>오늘의 한 줄</h2>
+    <p class="quote" id="quote"></p>
+    <p class="mute" id="luck"></p>
+  </section>
+  <p class="mute" style="text-align:center;margin-top:18px">날씨·미세먼지 Open-Meteo · 환율 ExchangeRate-API · 코인 업비트 · 공휴일 Nager.Date</p>
+</div></main>
+
+<dialog id="set"><form method="dialog" id="setForm">
+<div class="dlg">
+  <h3>지역</h3>
+  <div class="memo" style="margin-top:0"><input id="cityQ" placeholder="도시나 동 이름 (예: 판교)" aria-label="지역 검색"><button class="btn" type="button" id="citySearch">검색</button></div>
+  <button class="btn g" type="button" id="gps" style="margin-top:8px">현재 위치 사용</button>
+  <div class="res" id="cityRes"></div>
+  <p class="mute" id="cityNow"></p>
+  <h3>출근길</h3>
+  <label>출발 (집)<input id="sHome" placeholder="예: 서울 마포구 망원동"></label>
+  <label>도착 (회사)<input id="sWork" placeholder="예: 강남역"></label>
+  <label>보통 나가는 시간<input id="sLeave" type="time" value="08:00"></label>
+  <h3>나가기 전 체크 (한 줄에 하나)</h3>
+  <textarea id="sOut"></textarea>
+  <h3>습관 (한 줄에 하나)</h3>
+  <textarea id="sHab"></textarea>
+  <h3>분리수거 / 쓰레기 배출 (요일별)</h3>
+  <div class="wk" id="sTrash"></div>
+  <h3>주식 (선택)</h3>
+  <label>Finnhub 무료 API 키 — finnhub.io 에서 가입 후 발급<input id="sKey" placeholder="API 키" autocomplete="off"></label>
+  <label>종목 (쉼표로 구분, 미국 종목)<input id="sTick" placeholder="AAPL, NVDA, TSLA, SPY"></label>
+  <h3>운세용 생년 (선택)</h3>
+  <label>태어난 해<input id="sBirth" inputmode="numeric" placeholder="예: 1990"></label>
+</div>
+<div class="foot"><button class="btn g" value="cancel" type="submit">닫기</button><button class="btn" id="save" value="ok" type="submit">저장</button></div>
+</form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('em_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('em_'+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=dkey();
+const DAYS=['일','월','화','수','목','금','토'];
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('s');setTimeout(()=>e.classList.remove('s'),1800)};
+
+const defaults={
+  city:{name:'서울',lat:37.5665,lon:126.978},
+  home:'',work:'',leave:'08:00',
+  out:['지갑','휴대폰 · 충전기','열쇠 · 사원증','이어폰','가스 밸브 잠금','전등 · 에어컨 끄기','창문 닫기'],
+  hab:['물 한 잔','영양제 · 약','스트레칭 5분'],
+  trash:['','','','','','',''],
+  key:'',tick:'AAPL, NVDA, SPY',birth:''
+};
+let S=Object.assign({},defaults,store.get('settings',{}));
+
+/* ---------- header ---------- */
+const now=new Date();
+$('date').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS[now.getDay()]}요일 · ${S.city.name}`;
+const h=now.getHours();
+$('hello').textContent=h<5?'아직 새벽이에요':h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'오늘도 수고했어요';
+
+/* ---------- checklists ---------- */
+function checks(){const c=store.get('checks',{});return c.day===today?c:{day:today,out:{},hab:{}}}
+function renderList(el,items,kind){
+  const c=checks();
+  el.innerHTML=items.map((t,i)=>`<li><button class="t ${c[kind][i]?'on':''}" data-k="${kind}" data-i="${i}" aria-pressed="${!!c[kind][i]}"><span class="box"></span><span class="lbl">${esc(t)}</span></button></li>`).join('');
+}
+function renderChecks(){
+  renderList($('chkOut'),S.out,'out');renderList($('chkHab'),S.hab,'hab');
+  const c=checks();const n=S.out.length;const d=S.out.filter((_,i)=>c.out[i]).length;
+  const p=n?Math.round(d/n*100):0;
+  $('ringv').setAttribute('stroke-dasharray',p+' 100');
+  $('readyT').textContent=p===100?'준비 완료!':p+'%';
+  $('readyS').textContent=p===100?'잊은 거 없어요. 잘 다녀오세요':`${n-d}개 남았어요`;
+  const days=store.get('done',[]);
+  if(p===100&&!days.includes(today)){days.push(today);store.set('done',days.slice(-400))}
+  let s=0,dt=new Date();if(!days.includes(dkey(dt)))dt.setDate(dt.getDate()-1);
+  while(days.includes(dkey(dt))){s++;dt.setDate(dt.getDate()-1)}
+  $('streak').innerHTML=s?`<span class="streak">${s}일 연속</span> 완료`:'';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button.t[data-k]');if(!b)return;
+  const c=checks();const k=b.dataset.k,i=b.dataset.i;c[k][i]=!c[k][i];store.set('checks',c);
+  const before=$('readyT').textContent;renderChecks();
+  if($('readyT').textContent==='준비 완료!'&&before!=='준비 완료!')toast('준비 완료! 좋은 하루 보내세요');
+});
+
+/* ---------- memo (today schedule) ---------- */
+function memos(){const m=store.get('memo',{});return m.day===today?m:{day:today,items:[]}}
+function renderMemo(){
+  const m=memos();
+  $('memoList').innerHTML=m.items.map((t,i)=>`<li><span style="flex:1;padding:10px 0">${esc(t)}</span><button class="x" data-del="${i}" aria-label="삭제">×</button></li>`).join('');
+}
+$('memoForm').addEventListener('submit',e=>{e.preventDefault();const v=$('memoIn').value.trim();if(!v)return;const m=memos();m.items.push(v);store.set('memo',m);$('memoIn').value='';renderMemo()});
+$('memoList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const m=memos();m.items.splice(+b.dataset.del,1);store.set('memo',m);renderMemo()});
+
+/* ---------- weather ---------- */
+const WMO={0:['맑음','sun'],1:['대체로 맑음','sun'],2:['구름 조금','pc'],3:['흐림','cloud'],45:['안개','fog'],48:['안개','fog'],51:['약한 이슬비','rain'],53:['이슬비','rain'],55:['강한 이슬비','rain'],56:['어는 비','rain'],57:['어는 비','rain'],61:['약한 비','rain'],63:['비','rain'],65:['강한 비','rain'],66:['어는 비','rain'],67:['어는 비','rain'],71:['약한 눈','snow'],73:['눈','snow'],75:['많은 눈','snow'],77:['싸락눈','snow'],80:['소나기','rain'],81:['소나기','rain'],82:['강한 소나기','rain'],85:['눈 소나기','snow'],86:['눈 소나기','snow'],95:['뇌우','storm'],96:['뇌우','storm'],99:['뇌우','storm']};
+const ICON={
+ sun:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#fff"/><g stroke="#fff" stroke-width="4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${32+20*Math.cos(r)}" y1="${32+20*Math.sin(r)}" x2="${32+27*Math.cos(r)}" y2="${32+27*Math.sin(r)}"/>`}).join('')+'</g></svg>',
+ pc:'<svg viewBox="0 0 64 64"><circle cx="24" cy="24" r="11" fill="#fff" opacity=".9"/><path d="M20 50h28a10 10 0 0 0 0-20 14 14 0 0 0-27 3 8.5 8.5 0 0 0-1 17z" fill="#fff"/></svg>',
+ cloud:'<svg viewBox="0 0 64 64"><path d="M16 48h32a11 11 0 0 0 0-22 15 15 0 0 0-29 3 9.5 9.5 0 0 0-3 19z" fill="#fff"/></svg>',
+ fog:'<svg viewBox="0 0 64 64" stroke="#fff" stroke-width="5" stroke-linecap="round"><line x1="10" y1="22" x2="54" y2="22"/><line x1="16" y1="34" x2="48" y2="34"/><line x1="10" y1="46" x2="54" y2="46"/></svg>',
+ rain:'<svg viewBox="0 0 64 64"><path d="M16 38h32a10 10 0 0 0 0-20 14 14 0 0 0-27 3 8.5 8.5 0 0 0-5 17z" fill="#fff"/><g stroke="#fff" stroke-width="4" stroke-linecap="round"><line x1="22" y1="46" x2="19" y2="56"/><line x1="33" y1="46" x2="30" y2="56"/><line x1="44" y1="46" x2="41" y2="56"/></g></svg>',
+ snow:'<svg viewBox="0 0 64 64"><path d="M16 38h32a10 10 0 0 0 0-20 14 14 0 0 0-27 3 8.5 8.5 0 0 0-5 17z" fill="#fff"/><g fill="#fff"><circle cx="21" cy="50" r="3"/><circle cx="32" cy="55" r="3"/><circle cx="43" cy="50" r="3"/></g></svg>',
+ storm:'<svg viewBox="0 0 64 64"><path d="M16 36h32a10 10 0 0 0 0-20 14 14 0 0 0-27 3 8.5 8.5 0 0 0-5 17z" fill="#fff"/><path d="M34 38l-8 13h7l-3 10 10-15h-7l4-8z" fill="#fff"/></svg>'
+};
+function outfit(t){return t>=28?'민소매 · 반팔':t>=23?'반팔 · 얇은 셔츠':t>=20?'얇은 가디건 · 긴팔':t>=17?'맨투맨 · 얇은 니트':t>=12?'자켓 · 가디건':t>=9?'트렌치코트 · 야상':t>=5?'코트 · 히트텍':'패딩 · 목도리 · 장갑'}
+function pmGrade(v,lim){return v==null?['정보 없음','']:v<=lim[0]?['좋음','ok']:v<=lim[1]?['보통','ok']:v<=lim[2]?['나쁨','bad']:['매우 나쁨','bad']}
+
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+
+function renderWeather(w,a){
+  const c=w.current;const [desc,ic]=WMO[c.weather_code]||['',''];
+  $('wicon').innerHTML=ICON[ic]||ICON.sun;
+  $('temp').textContent=Math.round(c.temperature_2m)+'°';
+  const tmax=Math.round(w.daily.temperature_2m_max[0]),tmin=Math.round(w.daily.temperature_2m_min[0]);
+  $('wsub').textContent=`${desc} · 체감 ${Math.round(c.apparent_temperature)}° · 최고 ${tmax}° 최저 ${tmin}°`;
+  // hourly from now
+  const idx=Math.max(0,w.hourly.time.findIndex(t=>new Date(t)>=new Date(Date.now()-3600e3)));
+  const pp=w.hourly.precipitation_probability.slice(idx,idx+18);
+  $('rain').innerHTML=pp.map((p,i)=>`<i style="height:${Math.max(3,p)}%" title="${new Date(w.hourly.time[idx+i]).getHours()}시 ${p}%"></i>`).join('');
+  $('rainEnd').textContent=new Date(w.hourly.time[idx+pp.length-1]||Date.now()).getHours()+'시';
+  const dayPP=Math.max(...pp.slice(0,16),0);
+  const rainTime=pp.findIndex(p=>p>=50);
+  const v=[];
+  v.push(dayPP>=50?{hot:1,b:'우산 꼭 챙기세요',s:`강수확률 최대 ${dayPP}%`+(rainTime>=0?` · ${new Date(w.hourly.time[idx+rainTime]).getHours()}시쯤`:'')}:dayPP>=30?{b:'접이식 우산 추천',s:`강수확률 최대 ${dayPP}%`}:{b:'우산 필요 없어요',s:`강수확률 최대 ${dayPP}%`});
+  v.push({b:outfit((tmax+tmin)/2),s:`일교차 ${tmax-tmin}°`+(tmax-tmin>=10?' · 겉옷 챙기기':'')});
+  if(a){
+    const pm25=a.current.pm2_5,pm10=a.current.pm10;
+    const g25=pmGrade(pm25,[15,35,75]),g10=pmGrade(pm10,[30,80,150]);
+    const bad=g25[1]==='bad'||g10[1]==='bad';
+    v.push({hot:bad?1:0,b:bad?'마스크 챙기세요':'공기 괜찮아요',s:`초미세 ${g25[0]} ${Math.round(pm25)} · 미세 ${g10[0]} ${Math.round(pm10)}`});
+    const uv=Math.max(...(a.hourly.uv_index||[]).slice(0,24).filter(x=>x!=null),0);
+    v.push({hot:uv>=6?1:0,b:uv>=6?'선크림 필수':uv>=3?'선크림 바르면 좋아요':'자외선 약해요',s:`자외선 지수 최대 ${uv.toFixed(0)}`});
+  }
+  $('verd').innerHTML=v.map(x=>`<div class="v ${x.hot?'hot':''}"><b>${esc(x.b)}</b>${esc(x.s)}</div>`).join('');
+  // commute weather
+  const [lh,lm]=(S.leave||'08:00').split(':').map(Number);
+  const li=w.hourly.time.findIndex(t=>{const d=new Date(t);return dkey(d)===today&&d.getHours()===lh});
+  if(li>=0&&new Date()<new Date(w.hourly.time[li]).getTime()+3600e3){
+    $('commute').textContent=`${lh}시 ${pad(lm)}분 출발 기준: ${Math.round(w.hourly.temperature_2m[li])}°, 강수확률 ${w.hourly.precipitation_probability[li]}%`+(S.home&&S.work?` · ${S.home} → ${S.work}`:'');
+  }else if(S.home&&S.work){$('commute').textContent=`${S.home} → ${S.work}`}
+}
+async function loadWeather(){
+  const {lat,lon}=S.city;
+  const cached=store.get('wx',null);
+  if(cached&&cached.lat===lat&&cached.lon===lon)renderWeather(cached.w,cached.a);
+  try{
+    const [w,a]=await Promise.all([
+      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`),
+      getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5&hourly=uv_index&timezone=auto&forecast_days=1`).catch(()=>null)
+    ]);
+    store.set('wx',{lat,lon,w,a});renderWeather(w,a);
+  }catch(e){if(!cached)$('wsub').textContent='날씨를 불러오지 못했어요. 새로고침해 보세요'}
+}
+
+/* ---------- FX & coins ---------- */
+function chg(cur,prev){if(prev==null||!cur)return '';const d=(cur-prev)/prev*100;if(Math.abs(d)<0.005)return '<em>0.00%</em>';return `<em class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d).toFixed(2)}%</em>`}
+const fmt=(n,d=0)=>n.toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+async function loadMarket(){
+  const tiles=[];
+  try{
+    const r=await getJSON('https://open.er-api.com/v6/latest/KRW');
+    const hist=store.get('fxh',{});const days=Object.keys(hist).filter(k=>k<today).sort();const prev=days.length?hist[days[days.length-1]]:null;
+    const cur={USD:1/r.rates.USD,JPY:100/r.rates.JPY,EUR:1/r.rates.EUR,CNY:1/r.rates.CNY};
+    hist[today]=cur;const keep={};Object.keys(hist).sort().slice(-10).forEach(k=>keep[k]=hist[k]);store.set('fxh',keep);
+    [['USD','달러'],['JPY','엔 (100)'],['EUR','유로'],['CNY','위안']].forEach(([k,n])=>tiles.push(`<div class="tile"><span>${n}</span><b>${fmt(cur[k],k==='CNY'?1:0)}원</b>${chg(cur[k],prev&&prev[k])}</div>`));
+  }catch(e){tiles.push('<div class="tile"><span>환율</span><b>불러오기 실패</b></div>')}
+  try{
+    const r=await getJSON('https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH');
+    r.forEach(x=>{const d=x.signed_change_rate*100;tiles.push(`<div class="tile"><span>${x.market==='KRW-BTC'?'비트코인':'이더리움'}</span><b>${fmt(Math.round(x.trade_price/10000))}만원</b><em class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'}${Math.abs(d).toFixed(2)}%</em></div>`)});
+  }catch(e){
+    try{const r=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=krw&include_24hr_change=true');
+      [['bitcoin','비트코인'],['ethereum','이더리움']].forEach(([k,n])=>{const x=r[k];const d=x.krw_24h_change;tiles.push(`<div class="tile"><span>${n}</span><b>${fmt(Math.round(x.krw/10000))}만원</b><em class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'}${Math.abs(d).toFixed(2)}%</em></div>`)});
+    }catch(e2){}
+  }
+  $('fx').innerHTML=tiles.join('');
+  $('mktTime').textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
+}
+async function loadStocks(){
+  const el=$('stocks');
+  if(!S.key){el.innerHTML='<p class="mute" style="grid-column:1/-1;margin:0">설정에서 무료 Finnhub 키를 넣으면 관심 종목 시세가 여기 떠요. 국내 증시는 아래 바로가기로 확인하세요.</p>';return}
+  const t=S.tick.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).slice(0,8);
+  const rows=await Promise.all(t.map(s=>getJSON(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(s)}&token=${encodeURIComponent(S.key)}`).then(q=>({s,q})).catch(()=>({s}))));
+  el.innerHTML=rows.map(({s,q})=>q&&q.c?`<div class="tile"><span>${esc(s)}</span><b>$${fmt(q.c,2)}</b><em class="${q.dp>=0?'up':'dn'}">${q.dp>=0?'▲':'▼'}${Math.abs(q.dp||0).toFixed(2)}%</em></div>`:`<div class="tile"><span>${esc(s)}</span><b>-</b></div>`).join('');
+}
+
+/* ---------- news ---------- */
+async function loadNews(){
+  try{
+    const r=await getJSON('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://www.yna.co.kr/rss/news.xml'));
+    const it=(r.items||[]).slice(0,6);if(!it.length)throw 0;
+    $('news').innerHTML=it.map(x=>`<li><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('');
+  }catch(e){$('news').innerHTML='<li class="mute">헤드라인을 불러오지 못했어요. <a href="https://m.news.naver.com/" target="_blank" rel="noopener">네이버 뉴스 열기</a></li>'}
+}
+
+/* ---------- holidays / trash ---------- */
+async function loadToday(){
+  const lines=[];
+  const tr=S.trash[now.getDay()];if(tr)lines.push(`<span class="pill">오늘 배출</span> ${esc(tr)}`);
+  const tm=S.trash[(now.getDay()+1)%7];if(tm)lines.push(`<span class="pill">내일 배출</span> ${esc(tm)}`);
+  $('todayInfo').innerHTML=lines.join('<br>');
+  try{
+    const y=now.getFullYear();
+    let hol=store.get('hol',null);
+    if(!hol||hol.y!==y){const [a,b]=await Promise.all([getJSON(`https://date.nager.at/api/v3/PublicHolidays/${y}/KR`),getJSON(`https://date.nager.at/api/v3/PublicHolidays/${y+1}/KR`)]);hol={y,list:a.concat(b).map(x=>({d:x.date,n:x.localName}))};store.set('hol',hol)}
+    const t=hol.list.find(x=>x.d===today);
+    const nx=hol.list.find(x=>x.d>today);
+    if(t)lines.unshift(`<span class="pill">오늘은</span> ${esc(t.n)}`);
+    if(nx){const [Y,M,D]=nx.d.split('-').map(Number);const dd=Math.round((new Date(Y,M-1,D)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);$('dday').textContent=`${nx.n} D-${dd}`}
+    $('todayInfo').innerHTML=lines.join('<br>');
+  }catch(e){}
+}
+
+/* ---------- route ---------- */
+function renderRoute(){
+  if(!S.home||!S.work){$('routeLinks').innerHTML='<button class="btn g" type="button" id="routeSet">집 · 회사 입력하기</button>';$('routeSet').onclick=openSet;return}
+  const a=encodeURIComponent(S.home),b=encodeURIComponent(S.work);
+  $('routeLinks').innerHTML=`<a class="btn" href="https://map.kakao.com/?sName=${a}&eName=${b}" target="_blank" rel="noopener">카카오맵 길찾기</a><a class="btn g" href="https://m.map.naver.com/search2/search.naver?query=${b}" target="_blank" rel="noopener">네이버 지도</a>`;
+}
+
+/* ---------- quote & luck ---------- */
+const QUOTES=['오늘 할 수 있는 일에 집중하면 내일은 저절로 온다.','작은 습관이 큰 하루를 만든다.','완벽보다 시작이 먼저다.','천천히 가도 멈추지만 않으면 된다.','오늘의 나는 어제의 나보다 한 걸음 앞에 있다.','웃는 얼굴로 나가면 반은 성공이다.','잘 쉬는 것도 실력이다.','가장 좋은 때는 지금이다.','어려운 일은 아침에, 즐거운 일은 저녁에.','한 번에 하나씩, 확실하게.','기회는 준비된 사람에게 온다.','오늘 하루도 충분히 잘하고 있다.','물 한 잔, 심호흡 한 번, 그리고 출발.','남과 비교하지 말고 어제의 나와 비교하자.','계획은 가볍게, 실행은 꾸준하게.'];
+const LUCK=['동쪽에서 반가운 소식이 와요.','점심 메뉴는 국물 요리가 행운이에요.','미뤄둔 연락을 하기 좋은 날이에요.','작은 지출이 큰 만족으로 돌아와요.','오후에 집중력이 최고예요. 중요한 일은 그때.','오랜만에 만난 사람이 도움을 줘요.','파란색 소지품이 행운을 불러요.','말 한마디로 분위기를 바꿀 수 있는 날.','계획에 없던 일이 오히려 잘 풀려요.','오늘은 듣는 쪽에 서면 얻는 게 많아요.','정리정돈하면 기분까지 맑아져요.','숫자 7과 인연이 있는 날이에요.'];
+const ZODIAC=['원숭이','닭','개','돼지','쥐','소','호랑이','토끼','용','뱀','말','양'];
+function hash(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x}
+function renderQuote(){
+  $('quote').textContent='“'+QUOTES[hash(today)%QUOTES.length]+'”';
+  const y=parseInt(S.birth,10);
+  $('luck').textContent=y>1900?`${ZODIAC[y%12]}띠 오늘의 운세: ${LUCK[hash(today+y)%LUCK.length]}`:`오늘의 운세: ${LUCK[hash(today+'x')%LUCK.length]}`;
+}
+
+/* ---------- settings ---------- */
+const dlg=$('set');let pendingCity=null;
+function openSet(){
+  pendingCity=null;
+  $('cityNow').textContent='현재 지역: '+S.city.name;$('cityRes').innerHTML='';
+  $('sHome').value=S.home;$('sWork').value=S.work;$('sLeave').value=S.leave;
+  $('sOut').value=S.out.join('\n');$('sHab').value=S.hab.join('\n');
+  $('sTrash').innerHTML=DAYS.map((d,i)=>`<label style="margin:0;text-align:center">${d}<input data-tr="${i}" value="${esc(S.trash[i])}" placeholder="-"></label>`).join('');
+  $('sKey').value=S.key;$('sTick').value=S.tick;$('sBirth').value=S.birth;
+  dlg.showModal();
+}
+$('openSet').onclick=openSet;
+$('citySearch').onclick=async()=>{
+  const q=$('cityQ').value.trim();if(!q)return;$('cityRes').innerHTML='<p class="mute">찾는 중</p>';
+  try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=ko&name='+encodeURIComponent(q));
+    const res=r.results||[];
+    $('cityRes').innerHTML=res.length?res.map((x,i)=>`<button type="button" data-c="${i}">${esc(x.name)} <span class="mute">${esc([x.admin1,x.country].filter(Boolean).join(', '))}</span></button>`).join(''):'<p class="mute">결과가 없어요. 시·구 이름으로 검색해 보세요.</p>';
+    $('cityRes').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const x=res[+b.dataset.c];pendingCity={name:x.name,lat:x.latitude,lon:x.longitude};$('cityNow').textContent='선택: '+x.name+' (저장을 누르세요)'};
+  }catch(e){$('cityRes').innerHTML='<p class="mute">검색 실패</p>'}
+};
+$('gps').onclick=()=>{
+  if(!navigator.geolocation){toast('위치를 쓸 수 없어요');return}
+  navigator.geolocation.getCurrentPosition(p=>{pendingCity={name:'현재 위치',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)};$('cityNow').textContent='선택: 현재 위치 (저장을 누르세요)'},()=>toast('위치 권한이 필요해요'));
+};
+$('setForm').addEventListener('submit',e=>{
+  if(e.submitter&&e.submitter.value!=='ok')return;
+  const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(pendingCity)S.city=pendingCity;
+  S.home=$('sHome').value.trim();S.work=$('sWork').value.trim();S.leave=$('sLeave').value||'08:00';
+  const o=lines($('sOut').value),hb=lines($('sHab').value);
+  if(o.join()!==S.out.join()||hb.join()!==S.hab.join()){const c=checks();c.out={};c.hab={};store.set('checks',c)}
+  S.out=o;S.hab=hb;
+  S.trash=[...document.querySelectorAll('[data-tr]')].map(i=>i.value.trim());
+  S.key=$('sKey').value.trim();S.tick=$('sTick').value;S.birth=$('sBirth').value.trim();
+  store.set('settings',S);toast('저장했어요');
+  $('date').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS[now.getDay()]}요일 · ${S.city.name}`;
+  boot();
+});
+
+function boot(){renderChecks();renderMemo();renderRoute();renderQuote();loadWeather();loadMarket();loadStocks();loadNews();loadToday()}
+$('refresh').onclick=()=>{boot();toast('새로 불러왔어요')};
+boot();
+// new day while app left open
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dkey()!==today)location.reload()});
+}
+</script>
+</body>
+</html>
