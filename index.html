@@ -146,13 +146,13 @@ dialog::backdrop{background:rgba(10,8,30,.55)}
     <p class="quote" id="quote"></p>
     <p class="mute" id="luck"></p>
   </section>
-  <p class="mute" style="text-align:center;margin-top:18px">날씨·미세먼지 Open-Meteo · 환율 ExchangeRate-API · 코인 업비트 · 공휴일 Nager.Date</p>
+  <p class="mute" style="text-align:center;margin-top:18px">날씨·미세먼지 Open-Meteo · 주소 OpenStreetMap · 환율 ExchangeRate-API · 코인 업비트 · 공휴일 Nager.Date</p>
 </div></main>
 
 <dialog id="set"><form method="dialog" id="setForm">
 <div class="dlg">
   <h3>지역</h3>
-  <div class="memo" style="margin-top:0"><input id="cityQ" placeholder="도시나 동 이름 (예: 판교)" aria-label="지역 검색"><button class="btn" type="button" id="citySearch">검색</button></div>
+  <div class="memo" style="margin-top:0"><input id="cityQ" placeholder="주소 검색 (예: 대구 수성구 범어동)" aria-label="지역 검색"><button class="btn" type="button" id="citySearch">검색</button></div>
   <button class="btn g" type="button" id="gps" style="margin-top:8px">현재 위치 사용</button>
   <div class="res" id="cityRes"></div>
   <p class="mute" id="cityNow"></p>
@@ -387,21 +387,22 @@ function openSet(){
   dlg.showModal();
 }
 $('openSet').onclick=openSet;
+const krName=x=>{const ad=x.address||{};const parts=(x.display_name||'').split(', ').filter(t=>t!=='대한민국'&&!/^\d{5}$/.test(t));return parts.reverse().join(' ')};
+const shortName=x=>{const p=krName(x).split(' ');return p.slice(-2).join(' ')};
 $('citySearch').onclick=async()=>{
   const q=$('cityQ').value.trim();if(!q)return;$('cityRes').innerHTML='<p class="mute">찾는 중</p>';
-  const geo=n=>getJSON('https://geocoding-api.open-meteo.com/v1/search?count=30&language=ko&countryCode=KR&name='+encodeURIComponent(n)).then(r=>r.results||[]);
-  try{const words=q.split(/\s+/);
-    let res=await geo(words[words.length-1]);
-    if(!res.length&&words.length>1)res=await geo(words[0]);
-    const ctx=words.slice(0,-1),m=x=>ctx.filter(w=>[x.admin1,x.admin2,x.name].join(' ').includes(w)).length;
-    res=res.sort((a,b)=>m(b)-m(a)||(b.population||0)-(a.population||0)).slice(0,6);
-    $('cityRes').innerHTML=res.length?res.map((x,i)=>`<button type="button" data-c="${i}">${esc(x.name)} <span class="mute">${esc([x.admin1,x.admin2].filter(Boolean).join(' '))}</span></button>`).join(''):'<p class="mute">결과가 없어요. 시·구 이름으로 검색해 보세요.</p>';
-    $('cityRes').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const x=res[+b.dataset.c];pendingCity={name:x.name,lat:x.latitude,lon:x.longitude};$('cityNow').textContent='선택: '+x.name+' (저장을 누르세요)'};
-  }catch(e){$('cityRes').innerHTML='<p class="mute">검색 실패</p>'}
+  let res=[];
+  try{res=(await getJSON('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&accept-language=ko&limit=8&q='+encodeURIComponent(q))).map(x=>({full:krName(x),name:shortName(x),lat:+x.lat,lon:+x.lon}))}catch(e){}
+  if(!res.length){try{const r=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=8&language=ko&countryCode=KR&name='+encodeURIComponent(q));res=(r.results||[]).map(x=>({full:[x.admin1,x.admin2,x.name].filter(Boolean).join(' '),name:x.name,lat:x.latitude,lon:x.longitude}))}catch(e){}}
+  const seen=new Set();res=res.filter(x=>!seen.has(x.full)&&seen.add(x.full));
+  $('cityRes').innerHTML=res.length?res.map((x,i)=>`<button type="button" data-c="${i}">${esc(x.full)}</button>`).join(''):'<p class="mute">결과가 없어요. "대구 수성구", "판교역로 235"처럼 입력해 보세요.</p>';
+  $('cityRes').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const x=res[+b.dataset.c];pendingCity={name:x.name,lat:+x.lat.toFixed(4),lon:+x.lon.toFixed(4)};$('cityNow').textContent='선택: '+x.full+' (저장을 누르세요)'};
 };
+$('cityQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('citySearch').click()}});
 $('gps').onclick=()=>{
   if(!navigator.geolocation){toast('위치를 쓸 수 없어요');return}
-  navigator.geolocation.getCurrentPosition(p=>{pendingCity={name:'현재 위치',lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)};$('cityNow').textContent='선택: 현재 위치 (저장을 누르세요)'},()=>toast('위치 권한이 필요해요'));
+  navigator.geolocation.getCurrentPosition(p=>{const lat=+p.coords.latitude.toFixed(4),lon=+p.coords.longitude.toFixed(4);pendingCity={name:'현재 위치',lat,lon};$('cityNow').textContent='선택: 현재 위치 (저장을 누르세요)';
+    getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ko&zoom=16&lat=${lat}&lon=${lon}`).then(x=>{if(pendingCity&&pendingCity.lat===lat){pendingCity.name=shortName(x);$('cityNow').textContent='선택: '+krName(x)+' (저장을 누르세요)'}}).catch(()=>{})},()=>toast('위치 권한이 필요해요'));
 };
 $('setForm').addEventListener('submit',e=>{
   if(e.submitter&&e.submitter.value!=='ok')return;
